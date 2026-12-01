@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><!-- нужен для адаптивности на телефонах -->
+<title>Nadtochei Alexandra — фотограф</title>
+<meta name="description" content="Портфолио фотографа: портреты, город, репортаж. Контакты и обратная связь.">
+<style>
+/* ===== 1. ЦВЕТА (меняйте здесь — поменяется весь сайт) ===== */
+:root{--bg:#0f0f10;--fg:#f2f2f2;--muted:#a8a8ae;--card:#18181b;--accent:#e8b86d;--line:#2c2c31;--head:rgba(15,15,16,.9);--text2:#d4d4d9;--btnfg:#1a1205;--err:#ff7a70}
+/* Светлая тема включается автоматически, если она выбрана в системе пользователя */
+@media (prefers-color-scheme:light){:root{--bg:#faf7f2;--fg:#1c1c1f;--muted:#5c5c63;--card:#efe9df;--accent:#9a6a1f;--line:#ddd3c3;--head:rgba(250,247,242,.92);--text2:#3a3a40;--btnfg:#fff;--err:#c0392b}}
+
+/* ===== 2. БАЗА ===== */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}                        /* плавная прокрутка к разделам */
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;line-height:1.65;background:var(--bg);color:var(--fg);overflow-x:hidden}
+h1,h2{font-family:Georgia,"Times New Roman",serif;line-height:1.15;font-weight:400}
+h2{font-size:2.2rem;margin:0 0 28px}
+section{scroll-margin-top:64px;padding:80px 20px}   /* отступ: липкая шапка не закрывает заголовок */
+.wrap{max-width:1050px;margin:0 auto}
+a{color:var(--accent)}
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--accent);z-index:30}
+
+/* ===== 3. ШАПКА И МЕНЮ ===== */
+header{position:sticky;top:0;z-index:10;background:var(--head);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-family:Georgia,serif;font-size:1.2rem;text-decoration:none;color:var(--fg)}
+.logo svg{width:30px;height:30px;color:var(--accent);transition:transform .4s}
+.logo:hover svg{transform:rotate(-12deg) scale(1.15)}
+nav ul{list-style:none;display:flex;gap:22px;margin:0;padding:0;flex-wrap:wrap}
+nav a{text-decoration:none;color:var(--fg);padding:4px 0;border-bottom:2px solid transparent;transition:.2s}
+nav a:hover,nav a.active{color:var(--accent);border-color:var(--accent)}   /* .active ставит JS */
+
+/* ===== 4. ГЛАВНЫЙ ЭКРАН: фото на фоне медленно «приближается» ===== */
+.hero{position:relative;overflow:hidden;min-height:88vh;display:flex;align-items:center;padding:100px 20px;color:#f2f2f2}
+.hero::before{content:"";position:absolute;inset:0;background:url(images/hero.jpg) center/cover;animation:zoom 22s ease-in-out infinite alternate}  /* ФОНОВОЕ ФОТО */
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,15,16,.45),rgba(15,15,16,.85))}   /* затемнение, чтобы читался текст */
+@keyframes zoom{to{transform:scale(1.15)}}
+.hero .wrap{position:relative;z-index:1}
+.hero h1{font-size:3.6rem;margin:0 0 10px}
+.typed{font-size:1.3rem;color:#e8b86d;min-height:1.8em}
+.typed::after{content:"|";margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.hero p{max-width:560px;color:#d9d9de;font-size:1.1rem}
+.btn{display:inline-block;background:var(--accent);color:var(--btnfg);font-weight:600;padding:12px 28px;border-radius:30px;text-decoration:none;border:0;font-size:1rem;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(232,184,109,.35)}
+
+/* ===== 5. ОБО МНЕ ===== */
+.about{background:var(--card)}
+.about .wrap{display:grid;grid-template-columns:1fr 1.4fr;gap:44px;align-items:center}
+.about img{cursor:zoom-in;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:6px;display:block}   /* object-fit: фото любой пропорции аккуратно обрежется */
+.about p{color:var(--text2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none;margin:18px 0}
+.chips li{border:1px solid var(--accent);color:var(--accent);border-radius:20px;font-size:.9rem;transition:.2s}
+.chips li.static{padding:3px 14px;border-style:dashed}
+.chips button{font:inherit;color:inherit;background:none;border:0;padding:3px 14px;cursor:pointer;border-radius:20px}   /* кнопка жанра выглядит как чип */
+.chips li:hover:not(.static){background:var(--accent);color:var(--btnfg)}
+.chips button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ===== 6. ПОРТФОЛИО: сетка CSS Grid, 3 колонки, первое фото широкое ===== */
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}   /* 6 «долей»: каждое фото занимает 2 */
+.grid figure{position:relative;margin:0;overflow:hidden;border-radius:6px;cursor:zoom-in;grid-column:span 2;aspect-ratio:3/4}
+.grid figure:nth-child(4){grid-column:2/4}     /* второй ряд: две фотографии по центру */
+.grid figure:nth-child(5){grid-column:4/6}
+.grid img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}
+.grid figure:hover img{transform:scale(1.08)}
+.grid figcaption{position:absolute;left:0;right:0;bottom:0;padding:30px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;transform:translateY(100%);transition:transform .3s}
+.grid figure:hover figcaption{transform:none}                 /* подпись выезжает при наведении */
+/* Просмотр фото на весь экран (lightbox) */
+.lb{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+.lb[hidden]{display:none}
+.lb img{max-width:92vw;max-height:80vh;border-radius:4px}
+.lb button{position:absolute;background:none;border:0;color:#fff;font-size:2.4rem;cursor:pointer;padding:10px}
+.lb .x{top:10px;right:16px}.lb .pv{left:10px;top:50%}.lb .nx{right:10px;top:50%}
+
+/* ===== 7. КОНТАКТЫ И ФОРМА ===== */
+#contacts{background:var(--card)}
+form{display:grid;gap:14px;max-width:560px}
+label{font-weight:600;display:grid;gap:6px}
+input,textarea{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:100%}
+input:focus,textarea:focus{outline:2px solid var(--accent)}
+.err{color:var(--err);font-weight:400;font-size:.85rem;min-height:1em}
+#status{font-weight:600}
+
+/* ===== 8. ПОДВАЛ ===== */
+footer{background:#08080a;color:#c9c9ce;padding:32px 20px}
+footer a{color:#e8b86d}
+footer .wrap{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center}
+.social{display:flex;gap:12px}
+.social svg{width:40px;height:40px;transition:transform .2s}
+.social a:hover svg{transform:translateY(-4px) rotate(-6deg)}
+
+/* ===== 9. ПОЯВЛЕНИЕ БЛОКОВ ПРИ ПРОКРУТКЕ ===== */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s ease}
+.reveal.show{opacity:1;transform:none}
+
+/* ===== 10. АДАПТИВНОСТЬ ===== */
+@media(max-width:800px){
+ .about .wrap{grid-template-columns:1fr}
+ .hero h1{font-size:2.4rem}
+ .grid{grid-template-columns:repeat(4,1fr)}                          /* 2 колонки (каждое фото — 2 из 4 долей) */
+ .grid figure:nth-child(n){grid-column:span 2}
+ .grid figure:nth-child(5){grid-column:2/4}
+ section{padding:52px 16px}
+}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.grid figure:nth-child(n){grid-column:auto}nav ul{gap:12px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<!-- ===== ШАПКА: логотип + меню <nav> (якорные ссылки на разделы) ===== -->
+<header>
+ <div class="wrap">
+  <a class="logo" href="#home" aria-label="На главную">
+   <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="26" height="17" rx="4"/><circle cx="16" cy="17.5" r="5"/><path d="M11 9l2-3h6l2 3"/></svg>
+   <span>Nadtochei Alexandra</span>
+  </a>
+  <nav aria-label="Основное меню">
+   <ul>
+    <li><a href="#home">Главная</a></li>
+    <li><a href="#about">Обо мне</a></li>
+    <li><a href="#portfolio">Портфолио</a></li>
+    <li><a href="#contacts">Контакты</a></li>
+   </ul>
+  </nav>
+ </div>
+</header>
+
+<main>
+<!-- ===== ГЛАВНАЯ ===== -->
+<section id="home" class="hero">
+ <div class="wrap">
+  <h1>Nadtochei Alexandra</h1>
+  <div class="typed" id="typed" aria-live="polite"></div>
+  <p>Фотограф и участница фотостудии медиацентра ГУАП. Снимаю мероприятия, городской пейзаж, архитектуру и ночной город — ловлю свет, линии и настроение.</p>
+  <a class="btn" href="#portfolio">Смотреть работы</a>
+ </div>
+</section>
+
+<!-- ===== ОБО МНЕ (текст > 300 символов; перепишите под себя) ===== -->
+<section id="about" class="about">
+ <div class="wrap">
+  <!-- Чёрно-белое авторское фото images/about.jpg (кликабельно: открывается на весь экран) -->
+  <img class="reveal" src="images/about.jpg" alt="Чёрно-белый кадр: двор с коваными воротами после дождя" width="960" height="1280" loading="lazy">
+  <div class="reveal">
+   <h2>Обо мне</h2>
+   <p>Я студентка ГУАП и участница медиацентра университета. Он объединяет несколько студий — журналистики и SMM, видео, дизайна и фотостудию, в которой я снимаю. Мы осуществляем информационную поддержку студенческих и вузовских мероприятий: проводим съёмку событий, проектов и конкурсов, которые проходят в ГУАП.</p>
+   <p>Помимо репортажной съёмки больше всего люблю городской пейзаж: игру света на улицах, линии архитектуры и вечерний город. Иногда экспериментирую с чёрно-белой фотографией. Для меня фотография — способ замечать детали, которые обычно остаются незамеченными, поэтому каждую серию я обрабатываю вручную, чтобы кадры выглядели естественно и сохраняли атмосферу места.</p>
+   <!-- Кнопки жанров: data-photo — номер фото в портфолио (с нуля). По клику фото открывается на весь экран -->
+   <ul class="chips"><li><button type="button" data-photo="0">Городской пейзаж</button></li><li><button type="button" data-photo="1">Архитектура</button></li><li><button type="button" data-photo="3">Ночная съёмка</button></li><li><button type="button" data-photo="2">Репортаж</button></li><li><button type="button" data-photo="5">Чёрно-белая фотография</button></li><li class="static">Камера: Canon EOS 600D</li></ul>
+  </div>
+ </div>
+</section>
+
+<!-- ===== ПОРТФОЛИО: 5 фото в сетке (images/p1.jpg … p5.jpg), подписи — в figcaption ===== -->
+<section id="portfolio">
+ <div class="wrap">
+  <h2 class="reveal">Портфолио</h2>
+  <div class="grid">
+   <figure class="reveal"><img src="images/p1.jpg" alt="Городской пейзаж: вечерняя улица после дождя" width="960" height="1280" loading="lazy"><figcaption>Городской пейзаж</figcaption></figure>
+   <figure class="reveal"><img src="images/p2.jpg" alt="Колокольня и купола собора ночью" width="960" height="1280" loading="lazy"><figcaption>Архитектурная съёмка</figcaption></figure>
+   <figure class="reveal"><img src="images/p3.jpg" alt="Репортаж: выступление на мероприятии в ГУАП" width="642" height="856" loading="lazy"><figcaption>Репортаж</figcaption></figure>
+   <figure class="reveal"><img src="images/p4.jpg" alt="Ночной проспект с огнями и прохожими" width="960" height="1280" loading="lazy"><figcaption>Ночная съёмка</figcaption></figure>
+   <figure class="reveal"><img src="images/p5.jpg" alt="Участница мероприятия" width="642" height="856" loading="lazy"><figcaption>Мероприятие</figcaption></figure>
+  </div>
+ </div>
+</section>
+
+<!-- ===== КОНТАКТЫ И ФОРМА ===== -->
+<section id="contacts">
+ <div class="wrap reveal">
+  <h2>Контакты</h2>
+  <p>Хотите обсудить съёмку? Позвоните <a href="tel:+79088621764">+7 (908) 862-17-64</a> или напишите на <a href="mailto:nadtochei.alexandra@gmail.com">nadtochei.alexandra@gmail.com</a> — либо заполните форму.</p>
+  <form id="feedback" novalidate><!-- novalidate: проверку делает наш скрипт -->
+   <label>Имя<input type="text" id="name" autocomplete="name" required><span class="err" id="e-name"></span></label>
+   <label>Email<input type="email" id="email" autocomplete="email" required><span class="err" id="e-email"></span></label>
+   <label>Сообщение<textarea id="msg" rows="5" required></textarea><span class="err" id="e-msg"></span></label>
+   <button class="btn" type="submit">Отправить</button>
+   <div id="status" role="status"></div>
+  </form>
+ </div>
+</section>
+</main>
+
+<!-- ===== ПОДВАЛ: копирайт, год, tel, mailto, VK и MAX ===== -->
+<footer>
+ <div class="wrap">
+  <div>
+   <div>© 2026 Nadtochei Alexandra. Все права защищены.</div>
+   <div>Тел.: <a href="tel:+79088621764">+7 (908) 862-17-64</a></div><!-- tel: на телефоне открывает набор номера -->
+   <div>Email: <a href="mailto:nadtochei.alexandra@gmail.com?subject=Сообщение%20с%20сайта-портфолио">nadtochei.alexandra@gmail.com</a></div><!-- mailto: открывает новое письмо, адрес уже в «Кому» -->
+  </div>
+  <div class="social"><!-- ЗАМЕНИТЕ ссылки на свои профили -->
+   <a href="https://vk.com/id539378026" target="_blank" rel="noopener" aria-label="ВКонтакте"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#0077ff"/><text x="20" y="26" text-anchor="middle" font-family="Arial" font-weight="700" font-size="17" fill="#fff">VK</text></svg></a>
+   <a href="https://max.ru/u/f9LHodD0cOLlVEV5RvCyObFGDNhM2AjwQwEi5jKuhSSX3MKo9WWayYZx7SM" target="_blank" rel="noopener" aria-label="MAX"><svg viewBox="0 0 40 40"><defs><linearGradient id="mx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2cb5ff"/><stop offset="1" stop-color="#7a3cff"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="url(#mx)"/><text x="20" y="26" text-anchor="middle" font-family="Arial" font-weight="700" font-size="14" fill="#fff">MAX</text></svg></a>
+  </div>
+ </div>
+</footer>
+
+<!-- Окно просмотра фото на весь экран -->
+<div class="lb" id="lb" hidden><button class="x" aria-label="Закрыть">×</button><button class="pv" aria-label="Назад">‹</button><img id="lbimg" alt=""><div id="lbcap"></div><button class="nx" aria-label="Вперёд">›</button></div>
+
+<script>
+/* 1. Печатающаяся строка (тексты можно менять) */
+(function(){
+ var words=['Городской пейзаж','Архитектурная съёмка','Ночная съёмка'],el=document.getElementById('typed'),w=0,i=0,del=false;
+ (function tick(){
+  var s=words[w];i+=del?-1:1;el.textContent=s.slice(0,i);var d=del?40:90;
+  if(!del&&i===s.length){del=true;d=1400}else if(del&&i===0){del=false;w=(w+1)%words.length;d=300}
+  setTimeout(tick,d);
+ })();
+})();
+
+/* 2. Плавное появление блоков при прокрутке */
+(function(){
+ var items=document.querySelectorAll('.reveal');
+ if(!('IntersectionObserver' in window)){items.forEach(function(e){e.classList.add('show')});return}
+ var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add('show');io.unobserve(x.target)}})},{threshold:.15});
+ items.forEach(function(e,k){e.style.transitionDelay=(k%4)*.1+'s';io.observe(e)});
+})();
+
+/* 3. Подсветка пункта меню текущего раздела */
+(function(){
+ var links=document.querySelectorAll('nav a');
+ var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting)links.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+x.target.id)})})},{rootMargin:'-45% 0px -50% 0px'});
+ document.querySelectorAll('section[id]').forEach(function(s){io.observe(s)});
+})();
+
+/* 4. Полоса прогресса прокрутки */
+addEventListener('scroll',function(){var h=document.documentElement;document.getElementById('progress').style.width=h.scrollTop/(h.scrollHeight-h.clientHeight)*100+'%'},{passive:true});
+
+/* 5. Просмотр фото на весь экран: клик по фото, стрелки ‹ › и клавиши, Esc — закрыть */
+(function(){
+ var imgs=[].slice.call(document.querySelectorAll('.grid img')).concat([].slice.call(document.querySelectorAll('.about img'))),   // 0–4 — галерея, 5 — чёрно-белое фото в «Обо мне»
+ lb=document.getElementById('lb'),big=document.getElementById('lbimg'),cap=document.getElementById('lbcap'),cur=0;
+ function show(n){cur=(n+imgs.length)%imgs.length;big.src=imgs[cur].src;big.alt=imgs[cur].alt;cap.textContent=imgs[cur].alt;lb.hidden=false}
+ imgs.forEach(function(im,k){im.addEventListener('click',function(){show(k)})});
+ document.querySelectorAll('[data-photo]').forEach(function(b){b.addEventListener('click',function(){show(+b.dataset.photo)})});   // кнопки жанров в «Обо мне»
+ lb.querySelector('.x').onclick=function(){lb.hidden=true};
+ lb.querySelector('.pv').onclick=function(){show(cur-1)};
+ lb.querySelector('.nx').onclick=function(){show(cur+1)};
+ lb.addEventListener('click',function(e){if(e.target===lb)lb.hidden=true});
+ addEventListener('keydown',function(e){if(lb.hidden)return;if(e.key==='Escape')lb.hidden=true;if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1)});
+})();
+
+/* 6. Форма: проверка и отправка письмом */
+(function(){
+ var f=document.getElementById('feedback'),to='nadtochei.alexandra@gmail.com';   // ВАШ email: письмо уйдёт сюда
+ function chk(id,ok,t){document.getElementById(id).textContent=ok?'':t;return ok}
+ f.addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var g=function(i){return document.getElementById(i).value.trim()};var n=g('name'),m=g('email'),t=g('msg');
+  var a=chk('e-name',n.length>0,'Введите имя');
+  var b=chk('e-email',/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m),'Введите корректный email (должен содержать @)');   // проверка на @
+  var c=chk('e-msg',t.length>0,'Введите сообщение');
+  var s=document.getElementById('status');
+  if(!(a&&b&&c)){s.textContent='';return}
+  s.textContent='Спасибо! Открываю почтовое приложение…';
+  location.href='mailto:'+to+'?subject='+encodeURIComponent('Сообщение с сайта от '+n)+'&body='+encodeURIComponent('Имя: '+n+'\nEmail: '+m+'\n\n'+t);
+  f.reset();
+ });
+})();
+</script>
+</body>
+</html>
